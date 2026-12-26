@@ -1,0 +1,42 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: aisql-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: aisql
+      MYSQL_USER: aisql
+      MYSQL_PASSWORD: aisql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-paisql"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    container_name: aisql-app
+    environment:
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+      LLM_MOCK: ${LLM_MOCK:-false}
+      BUSINESS_DB_URL: mysql+pymysql://aisql:aisql@mysql:3306/aisql?charset=utf8mb4
+      APP_DB_URL: sqlite:////app/data/app.db
+      RAG_DIR: /app/data/knowledge
+      CHROMA_DIR: /app/data/chroma
+      CACHE_DIR: /app/data/cache
+    ports:
+      - "8000:8000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql_data:

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>AISQL · 端云一体数据智能体</title>
+  <link rel="stylesheet" href="/static/styles.css?v=8">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235eead4'/%3E%3Cpath d='M9 22L16 9l7 13h-3.4L16 15l-3.6 7z' fill='%230b1020'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><span>A</span></div>
+      <div class="brand-text">
+        <strong>AISQL</strong>
+        <small>端云一体数据智能体</small>
+      </div>
+    </div>
+
+    <div class="status-row" id="statusRow">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">正在连接服务…</span>
+    </div>
+
+    <section class="panel account-panel">
+      <div class="panel-head"><h3>账号</h3></div>
+      <div class="account-area" id="accountArea">
+        <button class="ghost" id="accountLoginBtn">登录内部账号</button>
+      </div>
+    </section>
+
+    <section class="panel conv-panel">
+      <div class="panel-head">
+        <h3>对话记录</h3>
+        <button class="ghost icon-btn" id="convNewBtn" title="新建对话" aria-label="新建对话">+</button>
+      </div>
+      <div class="conv-list" id="convList">
+        <p class="muted small">暂无对话</p>
+      </div>
+    </section>
+
+    <div class="stat-grid">
+      <div class="stat">
+        <span class="stat-label">缓存命中率</span>
+        <strong id="statHit">—</strong>
+        <small id="statHitSub">— / — 次</small>
+      </div>
+      <div class="stat">
+        <span class="stat-label">节省 Token</span>
+        <strong id="statTokens">—</strong>
+        <small id="statTokenSub">语义缓存累计</small>
+      </div>
+      <div class="stat">
+        <span class="stat-label">请求数</span>
+        <strong id="statRequests">—</strong>
+        <small id="statRequestsSub">近 24 小时</small>
+      </div>
+      <div class="stat">
+        <span class="stat-label">平均延迟</span>
+        <strong id="statLatency">—</strong>
+        <small id="statLatencySub">全链路</small>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>语义缓存</h3>
+        <button class="ghost icon-btn" id="refreshMetrics" title="刷新指标" aria-label="刷新指标">↻</button>
+      </div>
+      <div class="cache-list" id="cacheList">
+        <p class="muted small">暂无缓存条目</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h3>企业知识库</h3></div>
+      <div class="kb-info" id="kbInfo">
+        <p class="muted small">加载中…</p>
+      </div>
+      <div class="chips tiny" id="kbSources"></div>
+    </section>
+
+    <div class="sidebar-foot">
+      <span id="vectorInfo">向量库 —</span>
+      <span id="llmInfo">LLM —</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="top-title">
+        <h1>数据问答</h1>
+        <p id="sessionLabel">新会话</p>
+      </div>
+      <div class="top-actions">
+        <button class="ghost" id="historyBtn" title="查看历史对话">历史</button>
+        <div class="auth-area" id="authArea">
+          <button class="ghost" id="loginBtn">登录</button>
+        </div>
+        <button class="ghost" id="newSessionBtn">新对话</button>
+        <span class="mobile-mode" id="mobileMode"></span>
+      </div>
+    </header>
+
+    <div class="banner hidden" id="banner"></div>
+
+    <div class="chat" id="chat">
+      <section class="welcome" id="welcome">
+        <div class="welcome-badge"><span></span> AISQL AGENT</div>
+        <h2>用一句话，查清业务数据</h2>
+        <p class="welcome-desc">
+          自然语言直连业务库，自动完成意图识别、Text-to-SQL、安全执行与结果解读；
+          也能检索企业知识库，回答制度、产品与指标口径问题。
+        </p>
+        <div class="chips" id="examples"></div>
+        <div class="capabilities">
+          <span>意图路由</span>
+          <span>Text-to-SQL</span>
+          <span>RAG 引用</span>
+          <span>语义缓存</span>
+          <span>SQL 优化</span>
+          <span>受控更新 · 审计</span>
+          <span>多用户限流</span>
+        </div>
+      </section>
+      <div class="messages" id="messages" aria-live="polite"></div>
+    </div>
+
+    <footer class="composer">
+      <div class="composer-box" id="composerBox">
+        <textarea id="input" rows="1" placeholder="问点什么，例如：统计 2025 年各大区的销售额并排序" aria-label="输入问题"></textarea>
+        <button class="send" id="sendBtn" aria-label="发送问题">
+          <span>发送</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10l14-7-4.2 14-3.4-5.3L3 10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.4 11.7L17 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="composer-hint">
+        <span>Enter 发送 · Shift + Enter 换行</span>
+        <span id="composerNote">数据只读 · SQL 自动加 LIMIT</span>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<div class="modal hidden" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+  <div class="modal-card history-card">
+    <div class="modal-head">
+      <h3 id="historyTitle">对话记录</h3>
+      <button class="ghost icon-btn" id="historyClose" aria-label="关闭">×</button>
+    </div>
+    <div class="history-actions">
+      <button class="send" id="historyNewBtn" type="button">+ 新对话</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="loginTitle">内部账号登录</h3>
+      <button class="ghost icon-btn" id="loginClose" aria-label="关闭">×</button>
+    </div>
+    <p class="muted small">查询无需登录；数据更新需要 editor / admin 权限。</p>
+    <form id="loginForm" class="login-form">
+      <label>
+        <span>用户名</span>
+        <input id="loginUsername" autocomplete="username" required>
+      </label>
+      <label>
+        <span>密码</span>
+        <input id="loginPassword" type="password" autocomplete="current-password" required>
+      </label>
+      <div class="form-error hidden" id="loginError"></div>
+      <button class="send" type="submit" id="loginSubmit">登录</button>
+    </form>
+  </div>
+</div>
+<script src="/static/app.js?v=9" defer></script>
+</body>
+</html>

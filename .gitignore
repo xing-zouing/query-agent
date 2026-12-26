@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+data/*.db
+data/*.db-*
+data/chroma/
+data/cache/
+data/.cache/
+.pytest_cache/
+.ruff_cache/
+*.log
+.DS_Store

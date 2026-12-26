@@ -1,0 +1,3 @@
+# 可选：本地中文向量模型（首次运行会下载约 100MB）
+# pip install -r requirements-ml.txt 后设置 EMBEDDING_PROVIDER=st
+sentence-transformers>=3.0
